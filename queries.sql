@@ -83,8 +83,7 @@ FROM orders;
 
 --Q16 Calculate revenue by product category.
 SELECT
-    product_category,
-    SUM(quantity * unit_price) AS total_revenue
+    product_category,SUM(quantity * unit_price) AS total_revenue
 FROM orders
 WHERE order_status = 'Completed'
 GROUP BY product_category
@@ -93,16 +92,14 @@ ORDER BY total_revenue DESC;
 
 --Q17 Count customers by city.
 SELECT
-    city,
-    COUNT(customer_id) AS total_customers
+    city, COUNT(customer_id) AS total_customers
 FROM customers
 GROUP BY city
 ORDER BY total_customers DESC;
 
 --Q18 Calculate quantity sold by product.
 SELECT
-    product_name,
-    SUM(quantity) AS total_quantity_sold
+    product_name, SUM(quantity) AS total_quantity_sold
 FROM orders
 WHERE order_status = 'Completed'
 GROUP BY product_name
@@ -110,8 +107,7 @@ ORDER BY total_quantity_sold DESC;
 
 --Q19 Find categories generating more than KSh 100,000 in revenue.
 SELECT
-    product_category,
-    SUM(quantity * unit_price) AS total_revenue
+    product_category,SUM(quantity * unit_price) AS total_revenue
 FROM orders
 WHERE order_status = 'Completed'
 GROUP BY product_category
@@ -131,10 +127,7 @@ SECTION C
 
 --Q21 Display orders with customer names and cities.
 SELECT
-    o.order_id,
-    o.order_date,
-    c.customer_name,
-    c.city
+    o.order_id, o.order_date,c.customer_name,  c.city
 FROM orders o
 INNER JOIN customers c
     ON o.customer_id = c.customer_id;
@@ -193,9 +186,7 @@ group by o.product_category,c.customer_segment ;
 --Section D — Subqueries and CTEs
 -—Q29  Find customers spending above the average total spending per purchasing customer.
 SELECT
-    c.customer_id,
-    c.customer_name,
-    SUM(o.quantity * o.cost_price) AS total_spending
+    c.customer_id, c.customer_name,  SUM(o.quantity * o.cost_price) AS total_spending
 FROM customers c
 INNER JOIN orders o
     ON c.customer_id = o.customer_id
@@ -242,9 +233,7 @@ LIMIT 3;
 
 --Q32 Find customers purchasing from at least three categories.
 
-SELECT
-    c.customer_name,
-    COUNT(DISTINCT o.product_category) AS total_categories
+SELECT  c.customer_name, COUNT(DISTINCT o.product_category) as total_categories
 FROM customers c
 JOIN orders o
     ON c.customer_id = o.customer_id
@@ -252,20 +241,15 @@ GROUP BY c.customer_id, c.customer_name
 HAVING COUNT(DISTINCT o.product_category) >= 3;
 
 --Q33 Use a CTE to calculate category revenue, cost, profit and profit margin
-WITH category_totals AS (
+WITH category_totals as (
     SELECT
-        product_category,
-        SUM(quantity * unit_price) AS revenue,
-        SUM(quantity * cost_price) AS total_cost
+        product_category, SUM(quantity * unit_price) as revenue, SUM(quantity * cost_price) as total_cost
     FROM orders
     WHERE order_status = 'Completed'
     GROUP BY product_category
 )
 SELECT
-    product_category,
-    revenue,
-    total_cost,
-    revenue - total_cost AS profit,
+    product_category,  revenue, total_cost, revenue - total_cost as profit,
     ROUND(
         (revenue - total_cost) * 100.0 / NULLIF(revenue, 0), 2
     ) AS profit_margin
@@ -273,21 +257,19 @@ FROM category_totals;
 
 
 --Q34 Find customers whose latest completed order is more than 90 days before the latest order date in the dataset
-WITH latest_date AS (
-    SELECT MAX(order_date) AS dataset_date
+WITH latest_date as (
+    SELECT MAX(order_date) as dataset_date
     FROM orders
 ),
-customer_orders AS (
+customer_orders as (
     SELECT
-        customer_id,
-        MAX(order_date) AS last_completed_order
+        customer_id, MAX(order_date) as last_completed_order
     FROM orders
     WHERE order_status = 'Completed'
     GROUP BY customer_id
 )
 SELECT
-    c.customer_name,
-    co.last_completed_order
+    c.customer_name, co.last_completed_order
 FROM customer_orders co
 JOIN customers c
     ON co.customer_id = c.customer_id
@@ -301,24 +283,20 @@ WHERE co.last_completed_order < ld.dataset_date - INTERVAL '90 days';
 --Q 35 Rank customers by spending using RANK()
 WITH customer_spending AS (
     SELECT
-        customer_id,
-        SUM(quantity * unit_price) AS total_spending
+        customer_id, SUM(quantity * unit_price) AS total_spending
     FROM orders
     WHERE order_status = 'Completed'
     GROUP BY customer_id
 )
 SELECT
-    c.customer_name,
-    cs.total_spending,
+    c.customer_name, cs.total_spending,
     RANK() OVER (ORDER BY cs.total_spending DESC) AS spending_rank
 FROM customer_spending cs
 JOIN customers c ON cs.customer_id = c.customer_id;
 
 --Q 36 Number each customer's orders by recency using ROW_NUMBER()
 SELECT
-    customer_id,
-    order_id,
-    order_date,
+    customer_id, order_id,order_date,
     ROW_NUMBER() OVER (
         PARTITION BY customer_id
         ORDER BY order_date DESC
@@ -328,17 +306,13 @@ FROM orders;
 --Q37 Rank products within categories using DENSE_RANK()
 WITH product_revenue AS (
     SELECT
-        product_category,
-        product_name,
-        SUM(quantity * unit_price) AS revenue
+        product_category,product_name,SUM(quantity * unit_price) as revenue
     FROM orders
     WHERE order_status = 'Completed'
     GROUP BY product_category, product_name
 )
 SELECT
-    product_category,
-    product_name,
-    revenue,
+    product_category, product_name,revenue,
     DENSE_RANK() OVER (
         PARTITION BY product_category
         ORDER BY revenue DESC
@@ -355,9 +329,7 @@ WITH monthly_revenue AS (
     GROUP BY DATE_TRUNC('month', order_date)
 )
 SELECT
-    order_month,
-    revenue,
-    SUM(revenue) OVER (
+    order_month,revenue,SUM(revenue) OVER (
         ORDER BY order_month
     ) AS cumulative_revenue
 FROM monthly_revenue;
@@ -372,8 +344,7 @@ WITH monthly_revenue AS (
     GROUP BY DATE_TRUNC('month', order_date)
 )
 SELECT
-    order_month,
-    revenue,
+    order_month, revenue,
     LAG(revenue) OVER (
         ORDER BY order_month
     ) AS previous_month_revenue
@@ -390,16 +361,14 @@ WITH monthly_revenue AS (
 ),
 revenue_comparison AS (
     SELECT
-        order_month,
-        revenue,
-        LAG(revenue) OVER (
+        order_month,revenue,
+			LAG(revenue) OVER (
             ORDER BY order_month
         ) AS previous_revenue
     FROM monthly_revenue
 )
 SELECT
-    order_month,
-    revenue,
+    order_month, revenue,
     ROUND(
         (revenue - previous_revenue) * 100.0 /
         NULLIF(previous_revenue, 0), 2
@@ -407,10 +376,9 @@ SELECT
 FROM revenue_comparison;
 
 --Q41 Divide customers into four spending groups using NTILE(4)
-WITH customer_spending AS (
+WITH customer_spending as (
     SELECT
-        customer_id,
-        SUM(quantity * unit_price) AS total_spending
+        customer_id,SUM(quantity * unit_price) as total_spending
     FROM orders
     WHERE order_status = 'Completed'
     GROUP BY customer_id
@@ -428,8 +396,7 @@ JOIN customers c ON cs.customer_id = c.customer_id;
 --Q42 Calculate each category's share of total revenue using window functions
 WITH category_revenue AS (
     SELECT
-        product_category,
-        SUM(quantity * unit_price) AS revenue
+        product_category, SUM(quantity * unit_price) AS revenue
     FROM orders
     WHERE order_status = 'Completed'
     GROUP BY product_category
@@ -503,12 +470,10 @@ ORDER BY total_spending DESC;
 
 
 Why choose these thresholds?
+-- High customers contribute substantial revenue and may deserve priority loyalty  benefits.
+--Medium customers have potential to become high-value customers.
+--Low customers can be targeted with promotions to encourage more purchases.
 
-Because the thresholds create three distinct spending levels:
-- High customers contribute substantial revenue and may deserve priority loyalty   benefits.
-- Medium customers have potential to become high-value customers.
-- Low customers can be targeted with promotions to encourage more purchases.
-For a real business report, examine the spending distribution before finalising these thresholds.
 
 
 
@@ -516,8 +481,7 @@ For a real business report, examine the spending distribution before finalising 
 --Five customers who generate the most revenue. Top five customers by revenue
 
 SELECT
-    c.customer_name,
-    SUM(o.quantity * o.unit_price) AS total_revenue
+    c.customer_name,SUM(o.quantity * o.unit_price) AS total_revenue
 FROM customers c
 JOIN orders o
     ON c.customer_id = o.customer_id
@@ -530,8 +494,7 @@ LIMIT 5;
 
 --Top five products by revenue
 SELECT
-    product_name,
-    SUM(quantity * unit_price) AS total_revenue
+    product_name, SUM(quantity * unit_price) AS total_revenue
 FROM orders
 WHERE order_status = 'Completed'
 GROUP BY product_name
@@ -542,8 +505,7 @@ LIMIT 5;
 
 --Most profitable product category
 SELECT
-    product_category,
-    SUM(quantity * (unit_price - cost_price)) AS total_profit
+    product_category,SUM(quantity * (unit_price - cost_price)) AS total_profit
 FROM orders
 WHERE order_status = 'Completed'
 GROUP BY product_category
@@ -554,8 +516,7 @@ LIMIT 1;
 -- Lowest-revenue month
 
 SELECT
-    month,
-    revenue
+    month,revenue
 FROM monthly_sales_summary
 ORDER BY revenue ASC
 LIMIT 1;
